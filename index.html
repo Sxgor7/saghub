@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SagHub — Movies &amp; music, minus the small talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0920; --ink2:#171233; --paper:#f6f3ff; --mute:#a59fc6;
+  --flix:#ff4d6d; --fy:#3de0c5; --sun:#ffd84d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.5;overflow-x:hidden;min-height:100vh}
+canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:46vw;height:46vw;background:var(--flix);top:-12vw;left:-10vw}
+.b2{width:42vw;height:42vw;background:var(--fy);bottom:-14vw;right:-10vw;animation-delay:-6s}
+.b3{width:28vw;height:28vw;background:#7b4dff;top:35%;left:40%;animation-delay:-11s;opacity:.3}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.2) rotate(40deg)}}
+#glow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(255,216,77,.16),transparent 65%);transform:translate(-50%,-50%);left:-400px;top:-400px}
+main,header,footer{position:relative;z-index:2}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,64px)}
+.logo{font-weight:800;font-size:1.4rem;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 0deg,var(--flix),var(--sun),var(--fy),var(--flix));animation:spin 6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{font-size:.85rem;color:var(--mute);display:flex;align-items:center;gap:8px}
+.status b{width:9px;height:9px;border-radius:50%;background:var(--fy);box-shadow:0 0 0 0 var(--fy);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.navr{display:flex;align-items:center;gap:16px}
+.snd{font-size:1.1rem;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--paper);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .25s}
+.snd:hover{transform:scale(1.12) rotate(-8deg)}.snd:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.snd[aria-pressed=false]{opacity:.55}
+@media(max-width:560px){.status{display:none}}
+.hero{text-align:center;padding:clamp(30px,8vh,90px) 20px 40px;position:relative}
+h1{font-size:clamp(4.2rem,17vw,14rem);font-weight:800;letter-spacing:-.06em;line-height:.9;display:flex;justify-content:center;flex-wrap:wrap}
+h1 span{display:inline-block;opacity:0;transform:translateY(120%) rotate(12deg);animation:pop .9s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--i)*.09s + .2s);background:linear-gradient(180deg,#fff 30%,#b9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span:nth-child(n+4){background:linear-gradient(180deg,var(--sun),var(--flix));-webkit-background-clip:text;background-clip:text}
+h1 span:hover{animation:wob .6s}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes wob{30%{transform:translateY(-18px) rotate(-8deg) scale(1.15)}70%{transform:translateY(4px) rotate(5deg)}}
+.tag{margin:26px auto 0;max-width:620px;font-size:clamp(1.05rem,2.2vw,1.35rem);color:var(--mute);opacity:0;animation:fade 1s 1.3s forwards}
+.tag em{color:var(--paper);font-style:normal;border-bottom:2px wavy var(--sun);text-underline-offset:4px}
+@keyframes fade{to{opacity:1}}
+.float{position:absolute;font-size:clamp(2rem,5vw,4rem);animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4));user-select:none}
+.f1{left:8%;top:12%}.f2{right:9%;top:6%;animation-delay:-1.5s}.f3{left:14%;bottom:6%;animation-delay:-3s}.f4{right:15%;bottom:10%;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-24px) rotate(10deg)}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding:30px clamp(20px,5vw,64px) 60px;max-width:1280px;margin:0 auto;perspective:1200px}
+.card{--c:var(--flix);position:relative;border-radius:32px;padding:34px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);transition:transform .15s ease-out,box-shadow .3s;transform-style:preserve-3d;overflow:hidden}
+.card.fy{--c:var(--fy)}
+.card::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--c) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rot 5s linear infinite;pointer-events:none}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rot{to{--a:360deg}}
+.card:hover{box-shadow:0 30px 80px -20px var(--c)}
+.emoji{font-size:3.4rem;display:inline-block;transform:translateZ(50px);animation:bob 4s ease-in-out infinite}
+.card h2{font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.04em;line-height:1;margin:14px 0 6px;color:var(--c)}
+.kind{color:var(--mute);font-size:.95rem}
+.card p.joke{margin:18px 0 24px;font-size:1.08rem;min-height:3.3em}
+.pick{font-size:.85rem;color:var(--mute);margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.pill{font:inherit;font-weight:600;font-size:.92rem;color:var(--paper);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:9px 16px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .25s,color .25s}
+.pill:hover{transform:translateY(-3px) scale(1.05)}
+.pill[aria-pressed=true]{background:var(--c);color:#150d2a;border-color:var(--c);transform:scale(1.08)}
+.pill:focus-visible,.go:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.go{display:inline-flex;align-items:center;gap:12px;font:inherit;font-weight:800;font-size:1.15rem;text-decoration:none;color:#150d2a;background:var(--c);padding:16px 28px;border-radius:99px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s}
+.go::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 3s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.go:hover{transform:scale(1.06) rotate(-1.5deg);box-shadow:0 14px 34px -8px var(--c)}
+.go svg{transition:transform .3s}.go:hover svg{transform:translateX(6px)}
+.srv{margin-top:14px;font-size:.85rem;color:var(--mute)}
+.srv b{color:var(--c)}
+
+.marq{overflow:hidden;border-block:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);padding:16px 0;transform:rotate(-1.2deg);margin:30px -2vw}
+.track{display:flex;gap:56px;width:max-content;animation:scroll 38s linear infinite;font-weight:800;font-size:1.4rem;letter-spacing:-.02em;white-space:nowrap}
+.marq:hover .track{animation-play-state:paused}
+.track span:nth-child(3n){color:var(--sun)}.track span:nth-child(3n+1){color:var(--flix)}.track span:nth-child(3n+2){color:var(--fy)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;max-width:1100px;margin:50px auto;padding:0 20px;text-align:center}
+.stat b{display:block;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.05em;color:var(--sun);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:.95rem}
+
+.faq{max-width:760px;margin:30px auto 70px;padding:0 20px}
+.faq h3{font-size:2rem;letter-spacing:-.04em;margin-bottom:18px}
+details{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 20px;margin-bottom:12px;background:rgba(255,255,255,.04);transition:background .3s}
+details[open]{background:rgba(255,216,77,.08)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--sun);transition:transform .3s}
+details[open] summary::after{transform:rotate(135deg)}
+details p{color:var(--mute);margin-top:10px;animation:fade .4s}
+footer{text-align:center;padding:30px 20px 50px;color:var(--mute);font-size:.9rem}
+footer a{color:var(--paper)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,160%);background:var(--sun);color:#150d2a;font-weight:800;padding:14px 24px;border-radius:99px;z-index:9;transition:transform .5s cubic-bezier(.2,1.6,.4,1);max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}h1 span,.tag{opacity:1;transform:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="glow"></div>
+
+<header>
+  <nav>
+    <div class="logo"><i></i>SagHub</div>
+    <div class="navr"><div class="status"><b></b>All servers awake (mostly)</div><button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Toggle sound">🔊</button></div>
+  </nav>
+  <section class="hero">
+    <span class="float f1">🍿</span><span class="float f2">🎧</span><span class="float f3">🎬</span><span class="float f4">🎸</span>
+    <h1 aria-label="SagHub"><span style="--i:0">S</span><span style="--i:1">a</span><span style="--i:2">g</span><span style="--i:3">H</span><span style="--i:4">u</span><span style="--i:5">b</span></h1>
+    <p class="tag">One homepage. Two apps. Zero reasons to leave the couch. Pick <em>movies</em> or <em>music</em>, then pick a server, then pretend you’ll sleep early.</p>
+  </section>
+</header>
+
+<main>
+  <section class="cards" id="cards">
+    <article class="card flix reveal" data-site="flix">
+      <div class="emoji">🍿</div>
+      <h2>Sagflix</h2>
+      <div class="kind">Movies &amp; shows</div>
+      <p class="joke" data-jokes='["Watch what’s next. Ignore what’s due.","Plot twist: your to-do list is still there tomorrow.","Skip intro? We’d never skip your drama.","Two hours of movie, forty minutes of choosing. Classic."]'></p>
+      <div class="pick">Server acting up? Switch it:</div>
+      <div class="pills" role="group" aria-label="Sagflix servers"></div>
+      <a class="go" href="#" target="_blank" rel="noopener">Start watching <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="srv">Launching on <b class="srvname"></b></div>
+    </article>
+
+    <article class="card fy reveal" data-site="fy">
+      <div class="emoji">🎧</div>
+      <h2>Sagfy</h2>
+      <div class="kind">Music, minimal audio</div>
+      <p class="joke" data-jokes='["Your shower singing deserves a better backing track.","Skipping songs is a form of cardio.","Playlist: 400 tracks. Replayed: the same three.","Headphones on. World off. Neighbours safe."]'></p>
+      <div class="pick">Pick the server with the best vibes:</div>
+      <div class="pills" role="group" aria-label="Sagfy servers"></div>
+      <a class="go" href="#" target="_blank" rel="noopener">Drop the beat <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="srv">Launching on <b class="srvname"></b></div>
+    </article>
+  </section>
+
+  <div class="marq" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section class="stats reveal">
+    <div class="stat"><b data-n="2">0</b><span>apps, one front door</span></div>
+    <div class="stat"><b data-n="100" data-s="%">0</b><span>chance you say “one more episode”</span></div>
+    <div class="stat"><b data-n="0">0</b><span>times we’ll judge your playlist</span></div>
+    <div class="stat"><b data-n="9999" data-s="+">0</b><span>snacks you’ll “just grab”</span></div>
+  </section>
+
+  <section class="faq reveal">
+    <h3>Questions nobody asked</h3>
+    <details><summary>What are “servers”?</summary><p>Backup lanes to the same content. If one buffers, tap another. It’s like switching checkout lines, but it works.</p></details>
+    <details><summary>Why is there a server 3 and 4?</summary><p>Because server 1 occasionally wants to be alone. Respect its boundaries.</p></details>
+    <details><summary>Can I watch a movie while listening to music?</summary><p>Technically yes. Socially, the movie will not forgive you.</p></details>
+    <details><summary>Is SagHub a streaming service?</summary><p>No, it’s the lobby. Think of it as the bouncer with great taste and a very loud outfit.</p></details>
+  </section>
+</main>
+
+<footer>Made with 🍕, questionable sleep habits and too many tabs. © SagHub</footer>
+<div id="toast" role="status"></div>
+
+<script>
+// ===== EDIT ME: your sites and servers =====
+// Each server adds ?server=<param> to the site URL. Swap in real server URLs if you have them.
+const SITES = {
+  flix:{ url:"https://sagflix.netlify.app/", servers:[
+    {name:"Turbo", param:"1"},{name:"Chill", param:"2"},{name:"Backup", param:"3"},{name:"Hail Mary", param:"4"}]},
+  fy:{ url:"https://sagfy.netlify.app/", servers:[
+    {name:"Bass", param:"1"},{name:"Treble", param:"2"},{name:"Encore", param:"3"},{name:"Vinyl", param:"4"}]}
+};
+const QUIPS = ["Server 3 selected. Bold choice.","Switched! Same content, new mood.","Locked in. Snacks not included.","Server hopped. Fully legal.","Ooh, a connoisseur."];
+const $ = (s,r=document)=>r.querySelector(s);
+const toast=$("#toast");let tt;
+function say(m){toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),2200)}
+
+document.querySelectorAll(".card").forEach(card=>{
+  const cfg=SITES[card.dataset.site], pills=$(".pills",card), go=$(".go",card), nm=$(".srvname",card);
+  let cur=0;
+  const apply=()=>{
+    const s=cfg.servers[cur];
+    go.href=cfg.url+"?server="+encodeURIComponent(s.param);
+    nm.textContent="Server "+(cur+1)+" · "+s.name;
+    pills.querySelectorAll(".pill").forEach((p,i)=>p.setAttribute("aria-pressed",i===cur));
+  };
+  cfg.servers.forEach((s,i)=>{
+    const b=document.createElement("button");b.className="pill";b.type="button";b.textContent="Server "+(i+1)+" · "+s.name;
+    b.onclick=()=>{cur=i;apply();say(QUIPS[Math.floor(Math.random()*QUIPS.length)])};
+    pills.appendChild(b);
+  });
+  apply();
+  // rotating jokes
+  const j=$(".joke",card), list=JSON.parse(j.dataset.jokes);let k=0;
+  const show=()=>{j.style.transition="opacity .4s";j.style.opacity=0;setTimeout(()=>{j.textContent=list[k++%list.length];j.style.opacity=1},400)};
+  j.textContent=list[0];k=1;setInterval(show,3800);
+  // 3D tilt
+  card.addEventListener("mousemove",e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-6px)`});
+  card.addEventListener("mouseleave",()=>card.style.transform="");
+});
+
+// marquee
+const words=["Popcorn mandatory","Buffering is a myth","Skip intro, keep vibes","No spoilers (we promise)","Volume: yes","Bingeing is self-care","Server hopping encouraged","Shuffle responsibly","Pause for snacks"];
+$("#track").innerHTML=[...words,...words].map(w=>`<span>${w} ✦</span>`).join("");
+
+// cursor glow
+const glow=$("#glow");addEventListener("pointermove",e=>{glow.style.left=e.clientX+"px";glow.style.top=e.clientY+"px"});
+
+// reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;e.target.classList.add("in");io.unobserve(e.target);
+  e.target.querySelectorAll("[data-n]").forEach(c=>{
+    const n=+c.dataset.n,s=c.dataset.s||"",t0=performance.now();
+    (function f(t){const p=Math.min((t-t0)/1600,1);c.textContent=Math.round(n*(1-Math.pow(1-p,3)))+s;if(p<1)requestAnimationFrame(f)})(t0);
+  });
+}),{threshold:.2});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+// particle field (stars + a few confetti notes)
+const cv=$("#fx"),cx=cv.getContext("2d");let W,H,P=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.min(90,Math.floor(W/16))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.5,v:Math.random()*.4+.1,c:["#fff","#ffd84d","#3de0c5","#ff4d6d"][Math.floor(Math.random()*4)]}))}
+size();addEventListener("resize",size);
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)(function loop(){
+  cx.clearRect(0,0,W,H);
+  P.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.globalAlpha=.55;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});
+  requestAnimationFrame(loop);
+})();
+
+// easter egg: click the logo
+$(".logo").addEventListener("click",()=>say("You found the logo. No prize. Just pride. 🏆"));
+
+// ===== Sound: soft scroll whoosh + sweet taps (synthesized, no files) =====
+const SFX=(()=>{
+  let ctx,master,click,on=true,ready=false;
+  function init(){
+    if(ready)return;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*.05);click=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=click.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);   // tiny decaying noise burst
+    ready=true;
+  }
+  function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume()}
+  function tap(open=true){
+    if(!on||!ready)return;unlock();
+    const t=ctx.currentTime,base=open?660:440;
+    [[base,0,.16],[base*1.5,.045,.22]].forEach(([f,dl,dur])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.setValueAtTime(f*1.25,t+dl);o.frequency.exponentialRampToValueAtTime(f,t+dl+.06);
+      g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.16,t+dl+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);
+      o.connect(g);g.connect(master);o.start(t+dl);o.stop(t+dl+dur+.02);
+    });
+  }
+  // one soft mouse-wheel "notch": muted click + low thump, with a light haptic buzz
+  function notch(power=.5){
+    if(!on)return;
+    if(navigator.vibrate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)navigator.vibrate(Math.round(5+power*8));
+    if(!ready)return;
+    const t=ctx.currentTime,v=.05+power*.07,r=.9+Math.random()*.2;
+    const s=ctx.createBufferSource();s.buffer=click;s.playbackRate.value=r;
+    const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1500*r;bp.Q.value=.9;
+    const g=ctx.createGain();g.gain.value=v*2.2;
+    s.connect(bp);bp.connect(g);g.connect(master);s.start(t);
+    const o=ctx.createOscillator(),og=ctx.createGain();
+    o.type="sine";o.frequency.setValueAtTime(190*r,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);
+    og.gain.setValueAtTime(v,t);og.gain.exponentialRampToValueAtTime(.0001,t+.06);
+    o.connect(og);og.connect(master);o.start(t);o.stop(t+.07);
+  }
+  function toggle(){on=!on;if(on&&navigator.vibrate)navigator.vibrate(10);return on}
+  return{unlock,tap,notch,toggle};
+})();
+
+// browsers only allow audio after a real interaction, so unlock on the first one
+["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>SFX.unlock(),{once:true,passive:true}));
+
+// wheel-notch feel: one soft click + buzz per ~70px scrolled, a bit stronger when scrolling fast
+let lastY=scrollY,lastT=performance.now(),acc=0,lastTick=0;
+addEventListener("scroll",()=>{
+  const n=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(n-lastT,8);
+  acc+=dy;lastY=scrollY;lastT=n;
+  if(acc>=70&&n-lastTick>45){acc%=70;lastTick=n;SFX.notch(Math.min(dy/dt/3,1))}
+},{passive:true});
+
+// taps: FAQ boxes open/close, server pills, launch buttons, cards
+document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>SFX.tap(d.open)));
+document.addEventListener("click",e=>{
+  if(e.target.closest(".pill,.go,.logo"))SFX.tap(true);
+});
+$("#snd").addEventListener("click",e=>{
+  const on=SFX.toggle();e.currentTarget.setAttribute("aria-pressed",on);e.currentTarget.textContent=on?"🔊":"🔇";
+  if(on)SFX.tap(true);say(on?"Sound on. Hear the magic.":"Sound off. Enjoy the silence.");
+});
+</script>
+</body>
+</html>
